@@ -11,18 +11,6 @@ const __dirname = path.dirname(__filename);
 const NOCO_BASE = process.env.VITE_NOCO_BASE_URL || "https://sehetz-noco.onrender.com";
 const API_TOKEN = process.env.VITE_API_TOKEN || "";
 
-/**
- * Normalize filename: remove scale tags, hash suffixes
- */
-function normalizeName(rawName) {
-  if (!rawName) return null;
-  const decoded = decodeURIComponent(rawName);
-  // Remove @2x_abc123 patterns
-  const stripTaggedScale = decoded.replace(/@(\d+x)_([A-Za-z0-9]+)(\.[^.]+)$/i, "@$1$3");
-  // Remove _abc123 hash patterns
-  const stripHash = stripTaggedScale.replace(/_[A-Za-z0-9]{4,}(\.[^.]+)$/i, "$1");
-  return stripHash;
-}
 
 /**
  * Download file from URL to local path

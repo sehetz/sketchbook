@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useHead, schema_inject, schema_getCreativeWork, desc_extractFirst } from "../../../../utils/seo.js";
+import { head_update, schema_inject, schema_getCreativeWork, desc_extractFirst } from "../../../../utils/seo.js";
 import { text_labelToSlug } from "../../../../utils/routing.js";
 import TextBlock from "../Blocks/TextBlock.jsx";
 import ImageBlock from "../Blocks/ImageBlock.jsx"; 
@@ -20,7 +20,7 @@ export default function CaseDetail({ project }) {
         ? window.location.href.replace(/^http:\/\/localhost:\d+/, 'https://sehetz.ch')
         : `https://sehetz.ch/${projectSlug}`;
       
-      useHead({
+      head_update({
         title: `${projectTitle} – Sehetz Sketchbook`,
         description: description || `«${projectTitle}»—Wow! Isn’t that a new draft in the Sehetz sketchbook? Check it out!`,
         url: currentUrl,
@@ -33,9 +33,6 @@ export default function CaseDetail({ project }) {
   }, [projectTitle, projectSlug, description, project]);
 
   const hasLinkBlock = blocks.some((block) => block.type.includes("link"));
-
-  blocks.forEach((b, i) => {
-  });
 
   return (
     <div className="case-detail flex-col w-full" data-project-slug={projectSlug}>

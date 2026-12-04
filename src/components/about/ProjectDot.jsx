@@ -23,7 +23,6 @@ export default function ProjectDot({ x, y, title, teamIdx, slug, skillSlug }) {
     cssVars,
     isMobile,
     dotRadius,
-    hoveredProjectId,
     setHoveredProjectId,
   } = useTimeline();
 

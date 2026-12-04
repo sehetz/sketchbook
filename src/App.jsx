@@ -1,6 +1,6 @@
 // src/App.jsx
 import "./styles/global.css";
-import { useHead, schema_inject, schema_getOrganization } from "./utils/seo.js";
+import { head_update, schema_inject, schema_getOrganization } from "./utils/seo.js";
 import { url_parse } from "./utils/routing.js";
 import { initGA, trackPageView } from "./utils/analytics.js";
 import { DataProvider } from "./contexts/DataContext.jsx";
@@ -54,10 +54,9 @@ function App() {
 
   // Parse URL to get initial state
   const urlState = url_parse(currentPath);
-  const filter = urlState.filter || "skills";
 
   // Set meta tags for homepage
-  useHead({
+  head_update({
     title: "Sarah Elena Heitz – Illustrator & Designer | Sehetz",
     description: "Sarah Elena Heitz, illustrator, graphic & information designer at home in Basel, Switzerland. Online portfolio loaded with projects across different skills and creative teams.",
     url: "https://sehetz.ch",
@@ -102,9 +101,9 @@ function App() {
   return (
     <DataProvider>
       {/* <Banner/> */}
-      <Header viewMode={viewMode} setViewMode={setViewMode} />
+      <Header viewMode={viewMode} />
       <main>
-          <DataView urlState={urlState} currentPath={currentPath} viewMode={viewMode} />
+          <DataView urlState={urlState} viewMode={viewMode} />
         </main>
       <Footer />
     </DataProvider>

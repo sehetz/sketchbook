@@ -415,12 +415,6 @@ a.link-block__link {
 .header__link:hover {
   background-color: var(--color-hover-bg);
 }
-.header__spacer {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  perspective: 1000px;
-}
 .header__disco {
   appearance: none;
   -webkit-appearance: none;
@@ -1042,13 +1036,6 @@ strong,
   border-top-width: var(--line-width);
   border-top-style: solid;
 }
-.iris-drawer__arrow {
-  flex: 0 0 auto;
-  padding-left: var(--space-4);
-  font-size: var(--text-3-size);
-  user-select: none;
-}
-
 /* Comic page rows */
 .iris-page {
   display: block;
@@ -1078,9 +1065,6 @@ strong,
 }
 .iris-page__image {
   display: block;
-}
-.iris-page__number {
-  opacity: 0.4;
 }
 .iris-pages__empty {
   opacity: 0.5;

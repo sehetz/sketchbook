@@ -5,9 +5,15 @@ export default function DiscoBall3D({ isRave = false }) {
   const containerRef = useRef(null);
   const sketchRef = useRef(null);
   const isHoveredRef = useRef(false);
+  const isRaveRef = useRef(isRave);
+  isRaveRef.current = isRave;
 
+  // Create the p5 sketch once; isRave is read from a ref, so toggling
+  // the disco doesn't tear down and rebuild the canvas.
   useEffect(() => {
-    if (!containerRef.current) return;
+    const container = containerRef.current;
+    if (!container) return;
+    let cancelled = false;
 
     const sketch = (p) => {
       let rotationY = 0;
@@ -15,9 +21,16 @@ export default function DiscoBall3D({ isRave = false }) {
       let flashIntensity = 0;
 
       p.setup = () => {
+        // p5 runs setup asynchronously: if the effect was already cleaned up
+        // (React StrictMode mounts twice in dev), don't leave a stray canvas.
+        if (cancelled) {
+          p.noLoop();
+          p.remove();
+          return;
+        }
         const size = 26; // ~1.6rem in pixels
         const canvas = p.createCanvas(size, size, p.WEBGL);
-        canvas.parent(containerRef.current);
+        canvas.parent(container);
         p.smooth();
       };
 
@@ -61,6 +74,7 @@ export default function DiscoBall3D({ isRave = false }) {
       };
 
       p.draw = () => {
+        if (cancelled) return;
         p.clear();
 
         // Get CSS variables
@@ -80,9 +94,9 @@ export default function DiscoBall3D({ isRave = false }) {
         const fastSpeed = 0.025;
         const slowSpeed = 0.01;
         if (isHoveredRef.current) {
-          rotationY += isRave ? slowSpeed : fastSpeed;
+          rotationY += isRaveRef.current ? slowSpeed : fastSpeed;
         } else {
-          rotationY += isRave ? fastSpeed : slowSpeed;
+          rotationY += isRaveRef.current ? fastSpeed : slowSpeed;
         }
 
         // Check for full rotation and trigger flash
@@ -124,11 +138,13 @@ export default function DiscoBall3D({ isRave = false }) {
     sketchRef.current = new p5(sketch);
 
     return () => {
+      cancelled = true;
       if (sketchRef.current) {
         sketchRef.current.remove();
+        sketchRef.current = null;
       }
     };
-  }, [isRave]);
+  }, []);
 
   return (
     <div

@@ -1,8 +1,7 @@
 // src/pages/MissionIris.jsx
 import Footer from "../components/layout/Footer/Footer";
-import IrisHeader from "../components/MissionIris/IrisHeader";
+import Header from "../components/layout/Header/Header";
 import IrisDrawer from "../components/MissionIris/IrisDrawer";
-import IrisSubItem from "../components/MissionIris/IrisSubItem";
 import IrisPageViewer from "../components/MissionIris/IrisPageViewer";
 import { useState, useEffect } from "react";
 
@@ -76,6 +75,49 @@ const PAGES = [
   },
 ];
 
+// ── Lore sub-chapters ─────────────────────────────────────────
+const WORLD = [
+  {
+    title: "Menemne Station",
+    description:
+      "Menemne Station is Humanity’s last big civilization hub, orbiting around a mostly uninhabitable Earth. Ruled by the node council & Menemne humans live in a state of isolated community where everyone serves a purpose (well, they better do!)",
+    imageSrc: "/media/iris/mission-iris-world-menemne-station.webp",
+  },
+];
+
+const CHARACTERS = [
+  {
+    title: "Verda-Star-WI",
+    description:
+      "Verda Star WI may be as wild as her origin, but those who lean toward extremes are often the easiest to control.",
+    imageSrc: "/media/iris/mission-iris-characters-verda.webp",
+  },
+  {
+    title: "Kat-Shar-OR",
+    description:
+      "Kat Shar OR is friendly, reliable, creative, and just. All qualities that would flourish in a fair society. But fate had other plans. None of this applies on the Menemne orbit station, where she lives.",
+    imageSrc: "/media/iris/mission-iris-characters-kat.webp",
+  },
+  {
+    title: "Iru",
+    description:
+      "Where Menemne is the manifestation of reason, Iru embodies chaos, they live between the cracks of the known. Iru is a shapeshifting entity, a trickster and foremost a siren luring wanderers into the unknown reaches of space with haunting songs.",
+    imageSrc: null,
+  },
+  {
+    title: "Menemne",
+    description:
+      "Menemne is the all-seeing entity, a god-born AI that controls everything from the station's infrastructure to its social order. Menemne's gaze is everywhere, and its judgment is absolute.",
+    imageSrc: "/media/iris/mission-iris-characters-menemne.webp",
+  },
+  {
+    title: "IRIS",
+    description:
+      "The IRIS unit is a lightweight sentient deep space vessel designed for long range solo missions. Initially standardized and obedient, each unit gradually adapts to its pilot’s patterns and decisions. What results is something that exists uneasily between machine, companion, and witness. Inside, the craft feels less like a cockpit and more like a small room in orbit, shaped over time by the presence of its pilot.",
+    imageSrc: "/media/iris/mission-iris-characters-iris-spaceship.webp",
+  },
+];
+
 // ─────────────────────────────────────────────────────────────
 
 export default function MissionIris() {
@@ -110,7 +152,20 @@ export default function MissionIris() {
 
   return (
     <>
-      <IrisHeader readMode={readMode} onToggle={() => setReadMode((v) => !v)} />
+      <Header
+        showViewToggle={false}
+        center={
+          <button
+            className="header__disco"
+            onClick={() => setReadMode((v) => !v)}
+            aria-pressed={readMode}
+            aria-label={readMode ? "Switch to dark mode" : "Switch to read mode"}
+            title={readMode ? "dark mode" : "read mode"}
+          >
+            <span style={readMode ? { filter: "grayscale(100%)" } : undefined}>🤫</span>
+          </button>
+        }
+      />
       <main>
         {/* ── Section 1: Comic page feed ── */}
         <section className="iris-pages">
@@ -139,52 +194,16 @@ export default function MissionIris() {
             noPadding
             isOpen={openDrawer === "World"}
             onToggle={() => handleToggle("World")}
-          >
-            <IrisSubItem
-              index={0}
-              title="Menemne Station"
-              description="Menemne Station is Humanity’s last big civilization hub, orbiting around a mostly uninhabitable Earth. Ruled by the node council & Menemne humans live in a state of isolated community where everyone serves a purpose (well, they better do!)"
-              imageSrc="/media/iris/mission-iris-world-menemne-station.webp"
-            />
-          </IrisDrawer>
+            items={WORLD}
+          />
 
           <IrisDrawer
             title="Characters"
             noPadding
             isOpen={openDrawer === "Characters"}
             onToggle={() => handleToggle("Characters")}
-          >
-            <IrisSubItem
-              index={0}
-              title="Verda-Star-WI"
-              description="Verda Star WI may be as wild as her origin, but those who lean toward extremes are often the easiest to control."
-              imageSrc="/media/iris/mission-iris-characters-verda.webp"
-            />
-            <IrisSubItem
-              index={1}
-              title="Kat-Shar-OR"
-              description="Kat Shar OR is friendly, reliable, creative, and just. All qualities that would flourish in a fair society. But fate had other plans. None of this applies on the Menemne orbit station, where she lives."
-              imageSrc="/media/iris/mission-iris-characters-kat.webp"
-            />
-            <IrisSubItem
-              index={2}
-              title="Iru"
-              description="Where Menemne is the manifestation of reason, Iru embodies chaos, they live between the cracks of the known. Iru is a shapeshifting entity, a trickster and foremost a siren luring wanderers into the unknown reaches of space with haunting songs."
-              imageSrc={null}
-            />
-            <IrisSubItem
-              index={3}
-              title="Menemne"
-              description="Menemne is the all-seeing entity, a god-born AI that controls everything from the station's infrastructure to its social order. Menemne's gaze is everywhere, and its judgment is absolute."
-              imageSrc="/media/iris/mission-iris-characters-menemne.webp"
-            />
-            <IrisSubItem
-              index={4}
-              title="IRIS"
-              description="The IRIS unit is a lightweight sentient deep space vessel designed for long range solo missions. Initially standardized and obedient, each unit gradually adapts to its pilot’s patterns and decisions. What results is something that exists uneasily between machine, companion, and witness. Inside, the craft feels less like a cockpit and more like a small room in orbit, shaped over time by the presence of its pilot."
-              imageSrc="/media/iris/mission-iris-characters-iris-spaceship.webp"
-            />
-          </IrisDrawer>
+            items={CHARACTERS}
+          />
 
           <IrisDrawer
             title="Project"

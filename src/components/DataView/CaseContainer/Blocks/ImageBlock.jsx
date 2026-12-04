@@ -55,17 +55,6 @@ export default function ImageBlock({ images, projectTitle = "" }) {
     );
   };
 
-  const isImage = (att) => {
-    const name = getName(att);
-    const mime = getMime(att);
-    // Exkludiere 3D und Video
-    if (is3D(att) || isVideo(att)) return false;
-    return (
-      mime.startsWith("image/") ||
-      /\.(jpg|jpeg|png|gif|webp|avif|svg|bmp|tiff?)([?#].*)?$/i.test(name)
-    );
-  };
-
   // CASE 1: Single media (16:9 fullwidth)
   if (images.length === 1) {
     const item = images[0];

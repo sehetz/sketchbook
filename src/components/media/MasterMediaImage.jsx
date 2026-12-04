@@ -1,8 +1,6 @@
 import { useMemo, useRef } from "react";
 import { resolveMediaPath } from "../../utils/project.js";
 
-const loggedKeys = new Set();
-
 function extractFilename(file, remoteSrc) {
   if (file?.name) return file.name;
   if (file?.title) return file.title;
@@ -50,14 +48,14 @@ export default function MasterMediaImage({
   const handleError = (e) => {
     if (!triedFallback.current && computed.secondary) {
       triedFallback.current = true;
-      if (process.env.NODE_ENV === 'development') {
+      if (import.meta.env.DEV) {
         console.log(`[Media] Remote failed for "${computed.rawFilename}", trying fallback:`, computed.secondary);
       }
       e.currentTarget.src = computed.secondary;
       return;
     }
     
-    if (process.env.NODE_ENV === 'development') {
+    if (import.meta.env.DEV) {
       console.warn(`[Media] Failed to load: ${computed.rawFilename}`, {
         primary: computed.primary,
         secondary: computed.secondary,

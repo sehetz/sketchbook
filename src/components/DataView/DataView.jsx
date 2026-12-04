@@ -19,12 +19,12 @@ import Intro from "../layout/Intro.jsx";
 import { url_push } from "../../utils/routing.js";
 import { useData } from "../../contexts/DataContext.jsx";
 
-export default function DataView({ urlState, currentPath, viewMode = "list" }) {
+export default function DataView({ urlState, viewMode = "list" }) {
   // ============================================
   // DATEN AUS CONTEXT HOLEN
   // ============================================
   
-  const { projects, isLoading, error } = useData();
+  const { projects, error } = useData();
 
   // ============================================
   // URL-STATE MANAGEMENT
@@ -40,7 +40,7 @@ export default function DataView({ urlState, currentPath, viewMode = "list" }) {
     setFilter(urlState?.filter || "skills");
     setOpenContainerLabel(urlState?.containerLabel || null);
     setRequestedProjectSlug(urlState?.projectSlug || null);
-  }, [currentPath]);
+  }, [urlState?.filter, urlState?.containerLabel, urlState?.projectSlug]);
 
   // ============================================
   // EARLY RETURNS (Loading/Error States)

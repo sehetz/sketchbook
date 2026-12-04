@@ -258,11 +258,11 @@ const html = `<!DOCTYPE html>
       </div>
     </div>
     
-    <!-- Experience -->
+    <!-- Current -->
     <div class="section">
-      <h2 class="section-title">Berufserfahrung</h2>
-      ${sortedTeams
-        .filter(t => (t['design-work'] === true || t['design-work'] === 1) && t.Team !== 'sehetz'
+      <h2 class="section-title">Aktuell</h2>
+      <div class="entry">
+        <div class="entry-header">
           <div class="entry-title">Offene Bewerbung</div>
           <div class="entry-date">2026</div>
         </div>

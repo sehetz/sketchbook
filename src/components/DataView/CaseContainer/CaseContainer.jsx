@@ -61,6 +61,9 @@ export default function CaseContainer({
       // Container closed → clear project
       setOpenProjectIndex(null);
     }
+    // Only react to the container opening/closing – reacting to openProjectIndex
+    // would re-open the first project right after the user closes it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, viewMode]);
 
   // Reset project index when switching to feed mode

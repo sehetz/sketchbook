@@ -56,8 +56,8 @@ async function generateOGImages() {
     const slug = project.Title?.toLowerCase()
       .trim()
       .replace(/\s+/g, "-")
-      .replace(/[^\w\-]/g, "")
-      .replace(/\-+/g, "-") || "untitled";
+      .replace(/[^\w-]/g, "")
+      .replace(/-+/g, "-") || "untitled";
 
     // Get teaser image
     const teaserFile = project.teaserImageFile || project["Teaser-Image"]?.[0];

@@ -1,11 +1,10 @@
 // ============================================
-// UI UTILITIES – Animation & Timer Helpers
+// UI UTILITIES – Timing constants, timer helpers, disco audio
 // ============================================
 // 
 // NAMING CONVENTION:
-//   animation_*() → Animation utilities
 //   timer_*()     → Async timer management
-//   use*()        → React hooks (useRotationAnimation, useStrudel)
+//   use*()        → React hooks (useStrudel)
 //   CONSTANT_*    → Configuration constants
 //
 // All functions documented with:
@@ -20,51 +19,11 @@ import { useEffect, useRef, useState } from "react";
 // CONSTANTS
 // ============================================
 
-// Used in: CaseContainer.jsx (animation timing)
+// Used in: CaseContainer.jsx, IrisDrawer.jsx (animation timing)
 // Controls when project panel closes/transitions/opens
 export const CLOSE_MS = 400;
 export const TRANSITION_GAP_MS = 20;
 export const DEFAULT_FIRST_OPEN_INDEX = 0;
-
-// ============================================
-// ANIMATION HELPERS
-// ============================================
-
-/**
- * Rotate animation loop for DOM elements
- * Used in: Header.jsx (disco button rotation)
- * What: Continuously rotates element via requestAnimationFrame with 2deg increments. Snaps to last full 360° rotation on stop.
- *
- * @param {HTMLElement} element - DOM element to rotate
- * @param {Boolean} isActive - Whether animation should run
- * @returns {Function} Cleanup function to stop animation
- */
-export function useRotationAnimation(element, isActive) {
-  let animationId;
-  let rotation = 0;
-
-  const getRotationFromTransform = () => {
-    const transform = element.style.transform;
-    const match = transform.match(/rotate\((-?\d+(?:\.\d+)?)deg\)/);
-    return match ? parseFloat(match[1]) : 0;
-  };
-
-  const rotate = () => {
-    element.style.transform = `rotate(${(rotation += 2)}deg)`;
-    animationId = requestAnimationFrame(rotate);
-  };
-
-  if (isActive) {
-    rotation = getRotationFromTransform();
-    animationId = requestAnimationFrame(rotate);
-  } else {
-    const currentRotation = getRotationFromTransform();
-    const lastFullRotation = Math.floor(currentRotation / 360) * 360;
-    element.style.transform = `rotate(${lastFullRotation}deg)`;
-  }
-
-  return () => animationId && cancelAnimationFrame(animationId);
-}
 
 // ============================================
 // TIMER HELPERS
@@ -116,6 +75,20 @@ export function timer_clear(timerRef, queuedRef) {
  * 
  * @returns {Array} [rave: Boolean, toggleRave: Function]
  */
+// Stops the beat and closes the audio context. Module-level so the unmount
+// cleanup can use it without depending on a per-render function.
+function rave_stopAudio(beatIntervalRef, audioCtxRef, masterGainRef) {
+  if (beatIntervalRef.current) {
+    clearInterval(beatIntervalRef.current);
+    beatIntervalRef.current = null;
+  }
+  if (audioCtxRef.current) {
+    audioCtxRef.current.close().catch(() => {});
+    audioCtxRef.current = null;
+  }
+  masterGainRef.current = null;
+}
+
 export function useStrudel() {
   const [rave, setRave] = useState(false);
   const audioCtxRef = useRef(null);
@@ -150,13 +123,6 @@ export function useStrudel() {
 
   // 🎵 SYNTH NOTEN – Frequenzen
   const SYNTH_NOTES = [120, 72, 48, 96]; // A2, D2, E1, G3 (Hz)
-
-  const clearScheduled = () => {
-    if (beatIntervalRef.current) {
-      clearInterval(beatIntervalRef.current);
-      beatIntervalRef.current = null;
-    }
-  };
 
   // 🔊 UNIVERSAL SOUND PLAYER
   const playSound = (ctx, master, soundName) => {
@@ -251,19 +217,12 @@ export function useStrudel() {
         beatPhase++;
         playBeat(ctx, master, beatPhase);
       }, interval);
-    } catch (err) {
+    } catch {
       // Silent fail
     }
   };
 
-  const stopRave = () => {
-    clearScheduled();
-    if (audioCtxRef.current) {
-      audioCtxRef.current.close().catch(() => {});
-      audioCtxRef.current = null;
-    }
-    masterGainRef.current = null;
-  };
+  const stopRave = () => rave_stopAudio(beatIntervalRef, audioCtxRef, masterGainRef);
 
   const toggleRave = async () => {
     if (!rave) {
@@ -288,7 +247,7 @@ export function useStrudel() {
     }
     
     return () => {
-      stopRave();
+      rave_stopAudio(beatIntervalRef, audioCtxRef, masterGainRef);
       document.documentElement.classList.remove("dark");
     };
   }, []);

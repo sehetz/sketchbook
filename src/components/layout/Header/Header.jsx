@@ -1,23 +1,18 @@
-import { useEffect, useRef, useState } from "react";
-import { useRotationAnimation, useStrudel } from "../../../utils/ui.jsx";
+// ============================================
+// Header.jsx – Site header (Sketchbook · center action · who dis?)
+// center:         custom center node; defaults to the disco ball
+// showViewToggle: list/feed toggle; defaults to on, except on the About page
+// ============================================
 import ViewToggle from "./ViewToggle.jsx";
-import DiscoBall3D from "./DiscoBall3D.jsx";
+import DiscoButton from "./DiscoButton.jsx";
 
-export default function Header({ viewMode = "list", setViewMode }) {
-  const [rave, toggleRave] = useStrudel();
-  const buttonRef = useRef(null);
-
-  // No longer using useRotationAnimation - 3D ball handles its own rotation
-  // useEffect(() => {
-  //   if (!buttonRef.current) return;
-  //   return useRotationAnimation(buttonRef.current, rave);
-  // }, [rave]);
-
+export default function Header({ viewMode = "list", center, showViewToggle }) {
   // Check if current page is About page
   const currentPath = typeof window !== 'undefined'
     ? window.location.pathname.replace(/\/$/, '')
     : '';
   const isAboutPage = currentPath === '/sarah-heitz' || currentPath === '/about';
+  const withViewToggle = showViewToggle ?? !isAboutPage;
 
   return (
     <header className="header">
@@ -26,21 +21,12 @@ export default function Header({ viewMode = "list", setViewMode }) {
         <a href="/" className="text-3">
           <div className="header__link">Sketchbook</div>
         </a>
-        {!isAboutPage && <ViewToggle viewMode={viewMode} onViewChange={setViewMode} />}
+        {withViewToggle && <ViewToggle viewMode={viewMode} />}
       </div>
 
-      {/* Center: Disco (grid centered) */}
+      {/* Center: Disco by default (grid centered) */}
       <div className="header__center">
-        <button
-          ref={buttonRef}
-          className="header__disco"
-          onClick={toggleRave}
-          aria-pressed={rave}
-          aria-label={rave ? "Stop disco" : "Start disco"}
-          title={rave ? "Stop disco (esc)" : "Start disco"}
-        >
-          <DiscoBall3D isRave={rave} />
-        </button>
+        {center ?? <DiscoButton />}
       </div>
 
       {/* Right: who dis? */}

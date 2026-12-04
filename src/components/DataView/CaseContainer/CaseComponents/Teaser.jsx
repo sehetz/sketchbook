@@ -61,6 +61,18 @@ export default function Teaser({
   const caseLineRef = useRef(null);
   const NOCO_BASE_URL = import.meta.env.VITE_NOCO_BASE_URL || "http://localhost:8080";
 
+  // Auto-scroll case into view when opened (case type only)
+  // Minimal 120ms delay (~1/3 of CSS transition) ensures smooth perception
+  useEffect(() => {
+    if (type !== "case" || !isOpen || !caseLineRef.current) return;
+    const timer = setTimeout(() => {
+      const rect = caseLineRef.current.getBoundingClientRect();
+      const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+      window.scrollTo({ top: rect.top + scrollTop, behavior: "smooth" });
+    }, 120);
+    return () => clearTimeout(timer);
+  }, [type, isOpen, data?.Title]);
+
   // ============================================================
   // CASE TYPE: Project-Level Collapsible (Skills View)
   // ============================================================
@@ -95,22 +107,6 @@ export default function Teaser({
       project["_nc_m2m_sehetz_gears"]?.[0]?.gear?.Gear || "";
     const firstTeam =
       project["_nc_m2m_sehetz_teams"]?.[0]?.team?.Team || "";
-
-    // Auto-scroll case into view when opened
-    // Minimal 120ms delay (~1/3 of CSS transition) ensures smooth perception
-    useEffect(() => {
-      if (isOpen && caseLineRef.current) {
-        const timer = setTimeout(() => {
-          const rect = caseLineRef.current.getBoundingClientRect();
-          const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
-          const targetY = rect.top + scrollTop;
-
-          window.scrollTo({ top: targetY, behavior: "smooth" });
-        }, 120);
-
-        return () => clearTimeout(timer);
-      }
-    }, [isOpen, project.Title]);
 
     const handleToggle = () => {
       onToggle(index);

@@ -3,7 +3,7 @@
 // ============================================
 // 
 // All SEO-related utilities in one place:
-//   - Meta tags & Open Graph (useHead hook)
+//   - Meta tags & Open Graph (head_update)
 //   - Alt text & descriptions
 //   - JSON-LD structured data
 //   - Sitemap generation
@@ -32,7 +32,7 @@ export function getOgImage(slug) {
  * 
  * @param {Object} options - { title, description, image, url, slug }
  */
-export function useHead({ 
+export function head_update({ 
   title = "Sehetz Sketchbook", 
   description = "Creative portfolio showcasing design, illustration, and digital art.",
   image = "https://sehetz.ch/og-image.jpg",
@@ -428,7 +428,7 @@ export function sitemap_generate(projects = [], text_labelToSlug) {
       : [];
 
     // Logging for debug
-    console.log(`[Sitemap] Project ${idx + 1}: "${title}" | skills=[${skills.join(', ')}] gears=[${gears.join(', ')}] teams=[${teams.join(', ')}]`);
+    console.log(`[Sitemap] Project ${idx + 1}: "${title}" | skills=[${skills.join(', ')}]`);
 
     // Add skill URLs (have real static HTML pages)
     skills.forEach(skillName => {

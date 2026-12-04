@@ -4,7 +4,7 @@
 // ============================================
 
 export default function IrisPage({ page }) {
-  const { number, title, date, imageSrc, alt = "" } = page;
+  const { title, date, imageSrc, alt = "" } = page;
 
   const imageContent = imageSrc ? (
     <img

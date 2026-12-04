@@ -110,7 +110,7 @@ async function generateStaticPages() {
     try {
       const manifestPath = path.resolve(__dirname, "../public/media-manifest.json");
       mediaManifest = JSON.parse(await fs.readFile(manifestPath, "utf8"));
-    } catch (e) {
+    } catch {
       console.warn("⚠️  media-manifest.json not found, teaser images will be skipped in prerender");
     }
 
@@ -328,13 +328,13 @@ async function generateStaticPages() {
     };
     sarahHtml = sarahHtml.replace(
       /<\/head>/,
-      `    <meta name=\"description\" content=\"${sarahDesc}\" />
-    <link rel=\"canonical\" href=\"https://sehetz.ch/sarah-heitz\" />
-    <meta property=\"og:title\" content=\"${sarahTitle}\" />
-    <meta property=\"og:description\" content=\"${sarahDesc}\" />
-    <meta property=\"og:url\" content=\"https://sehetz.ch/sarah-heitz\" />
-    <meta property=\"og:type\" content=\"profile\" />
-    <script type=\"application/ld+json\">${JSON.stringify(personSchema)}</script>
+      `    <meta name="description" content="${sarahDesc}" />
+    <link rel="canonical" href="https://sehetz.ch/sarah-heitz" />
+    <meta property="og:title" content="${sarahTitle}" />
+    <meta property="og:description" content="${sarahDesc}" />
+    <meta property="og:url" content="https://sehetz.ch/sarah-heitz" />
+    <meta property="og:type" content="profile" />
+    <script type="application/ld+json">${JSON.stringify(personSchema)}</script>
   </head>`
     );
     const sarahDir = path.resolve(__dirname, "../dist/sarah-heitz");

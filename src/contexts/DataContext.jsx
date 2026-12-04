@@ -25,6 +25,7 @@ import { project_normalize } from "../utils/project.js";
 const DataContext = createContext(null);
 
 // Custom Hook für einfachen Zugriff in Components
+// eslint-disable-next-line react-refresh/only-export-components -- Hook gehört zum Provider
 export function useData() {
   const context = useContext(DataContext);
   if (!context) {
@@ -42,7 +43,9 @@ function readCache(key) {
   try {
     const raw = sessionStorage.getItem(key);
     if (raw) return JSON.parse(raw);
-  } catch {}
+  } catch {
+    // sessionStorage nicht verfügbar oder ungültiges JSON → kein Cache
+  }
   return null;
 }
 
@@ -71,7 +74,7 @@ export function DataProvider({ children }) {
     return readCache("sehetz-workspace-cache-v1") || null;
   });
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const [error] = useState(null);
 
   // ============================================
   // ENVIRONMENT VARIABLES
@@ -110,7 +113,7 @@ export function DataProvider({ children }) {
   function saveToCache(key, data) {
     try {
       sessionStorage.setItem(key, JSON.stringify(data));
-    } catch (err) {
+    } catch {
       // Silent error handling
     }
   }
@@ -144,7 +147,7 @@ export function DataProvider({ children }) {
             if (isInitialLoad) setIsLoading(false); // Sofort anzeigen
           }
         }
-      } catch (err) {
+      } catch {
         // Silent error handling
       }
     }
@@ -168,7 +171,7 @@ export function DataProvider({ children }) {
           saveToCache(CACHE_KEYS.projects, normalized);
         }
       }
-    } catch (err) {
+    } catch {
       // Timeout oder Fehler bei API -> kein Problem, lokale Daten sind ja da
     }
   }
@@ -177,7 +180,7 @@ export function DataProvider({ children }) {
   // LOAD TEAMS
   // ============================================
   
-  async function loadTeams(isInitialLoad = false) {
+  async function loadTeams() {
     let localData = null;
 
     // 1) SOFORT lokale Daten laden (Cache oder static JSON)
@@ -200,7 +203,7 @@ export function DataProvider({ children }) {
             saveToCache(CACHE_KEYS.teams, teamsList);
           }
         }
-      } catch (err) {
+      } catch {
         // Silent error handling
       }
     }
@@ -222,7 +225,7 @@ export function DataProvider({ children }) {
           saveToCache(CACHE_KEYS.teams, teamsList);
         }
       }
-    } catch (err) {
+    } catch {
       // Silent error handling
     }
   }
@@ -231,7 +234,7 @@ export function DataProvider({ children }) {
   // LOAD INTRO TEXTS
   // ============================================
   
-  async function loadIntroTexts(isInitialLoad = false) {
+  async function loadIntroTexts() {
     let localData = null;
 
     // 1) SOFORT Cache laden
@@ -260,7 +263,7 @@ export function DataProvider({ children }) {
             saveToCache(CACHE_KEYS.intro, textsMap);
           }
         }
-      } catch (err) {
+      } catch {
         // Silent error handling
       }
     }
@@ -290,7 +293,7 @@ export function DataProvider({ children }) {
           saveToCache(CACHE_KEYS.intro, textsMap);
         }
       }
-    } catch (err) {
+    } catch {
       // Silent error handling
     }
   }
@@ -299,7 +302,7 @@ export function DataProvider({ children }) {
   // LOAD SEHETZ
   // ============================================
 
-  async function loadSehetz(isInitialLoad = false) {
+  async function loadSehetz() {
     let localData = null;
     let localWorkspaceData = null;
 
@@ -333,7 +336,7 @@ export function DataProvider({ children }) {
             saveToCache(CACHE_KEYS.sehetzWorkspace, workspaceRecord);
           }
         }
-      } catch (err) {
+      } catch {
         // Silent error handling
       }
     }
@@ -358,7 +361,7 @@ export function DataProvider({ children }) {
           saveToCache(CACHE_KEYS.sehetzWorkspace, workspaceRecord);
         }
       }
-    } catch (err) {
+    } catch {
       // Silent error handling
     }
   }
@@ -373,9 +376,9 @@ export function DataProvider({ children }) {
       // isInitialLoad=true sorgt dafür, dass lokale Daten sofort angezeigt werden
       await Promise.all([
         loadProjects(true),
-        loadTeams(true),
-        loadIntroTexts(true),
-        loadSehetz(true),
+        loadTeams(),
+        loadIntroTexts(),
+        loadSehetz(),
       ]);
       
       setIsLoading(false);
@@ -386,12 +389,14 @@ export function DataProvider({ children }) {
     // Auto-Refresh alle 60 Sekunden (auch in Production für Live-Updates)
     const refreshInterval = setInterval(() => {
       loadProjects(false);
-      loadTeams(false);
-      loadIntroTexts(false);
-      loadSehetz(false);
+      loadTeams();
+      loadIntroTexts();
+      loadSehetz();
     }, 60000);
     
     return () => clearInterval(refreshInterval);
+    // Nur einmal beim Mount laden; die load-Funktionen lesen nur Konstanten und Setter
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // ============================================

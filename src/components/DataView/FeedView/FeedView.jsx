@@ -70,7 +70,6 @@ export default function FeedView({ projects, groupLabel, filterType, isLast }) {
           const description = project.description || "";
           const title = project.Title || "";
           const isVideo = isVideoFile(teaserImage);
-          const embedRatio = project.teaserEmbedRatio || "3x4";
 
           return (
             <div

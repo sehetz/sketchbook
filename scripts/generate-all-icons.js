@@ -45,7 +45,6 @@ async function generateIcons() {
 
     // Generate favicon.ico (multi-size ICO file)
     console.log("\n📦 Generating favicon.ico...");
-    const ico16 = await sharp(sourceBuffer).resize(16, 16).png().toBuffer();
     const ico32 = await sharp(sourceBuffer).resize(32, 32).png().toBuffer();
     
     // For ICO, we'll just use the 32x32 version as modern browsers handle it

@@ -76,5 +76,8 @@ export function useCSSVars() {
       lineDotGap: parseCSSValueInPx("--line-dot-gap", root),
       fontSans: getCSSVar("--font-sans", root),
     };
+    // isDarkMode is not read here, but the CSS variables change with the theme,
+    // so the values must be re-read whenever it toggles.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isDarkMode]);
 }

@@ -3,7 +3,7 @@
  * Always uses URL as single source of truth
  */
 
-export default function ViewToggle({ viewMode, onViewChange }) {
+export default function ViewToggle({ viewMode }) {
   const handleClick = (mode) => (e) => {
     e.preventDefault();
 

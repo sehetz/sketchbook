@@ -10,7 +10,6 @@ const MODEL_POSITION_MOBILE = [0, -2, 0];
 const DEFAULT_CAMERA_POSITION = [-5, 2.5, 15];
 const DEFAULT_CAMERA_FOV = 35;
 
-const AMBIENT_INTENSITY = 1.0;
 const DIRECTIONAL_1_POSITION = [5, 10, 7];
 const DIRECTIONAL_1_INTENSITY = 1.2;
 const DIRECTIONAL_2_POSITION = [-5, -10, -7];
@@ -20,9 +19,6 @@ const POINT_INTENSITY = 0.6;
 const SHADOW_MAP_SIZE = 1048;
 const BACKGROUND_COLOR = "var(--color-surface)";
 
-const CONTROLS_ENABLE_PAN = true;
-const CONTROLS_ENABLE_ZOOM = true;
-const CONTROLS_ENABLE_ROTATE = true;
 const CONTROLS_MIN_DISTANCE = 5;
 const CONTROLS_MAX_DISTANCE = 40;
 const CONTROLS_TARGET = [0, 0, 0];
@@ -131,12 +127,10 @@ export default function MasterMedia3D({
   remoteSrc,
   className = "",
   style,
-  onLoad,
   onError: externalOnError,
   background = BACKGROUND_COLOR,
   cameraPosition = DEFAULT_CAMERA_POSITION,
   cameraFov = DEFAULT_CAMERA_FOV,
-  ambientIntensity = AMBIENT_INTENSITY,
   directional1Position = DIRECTIONAL_1_POSITION,
   directional1Intensity = DIRECTIONAL_1_INTENSITY,
   directional2Position = DIRECTIONAL_2_POSITION,
@@ -144,14 +138,11 @@ export default function MasterMedia3D({
   pointPosition = POINT_POSITION,
   pointIntensity = POINT_INTENSITY,
   shadowMapSize = SHADOW_MAP_SIZE,
-  controlsEnablePan = CONTROLS_ENABLE_PAN,
-  controlsEnableZoom = CONTROLS_ENABLE_ZOOM,
-  controlsEnableRotate = CONTROLS_ENABLE_ROTATE,
   controlsMinDistance = CONTROLS_MIN_DISTANCE,
   controlsMaxDistance = CONTROLS_MAX_DISTANCE,
   controlsTarget = CONTROLS_TARGET,
 }) {
-  // Vor allen Hooks: Wenn keine Datei, sofort abbrechen
+  // Quelle bestimmen (lokal zuerst, Remote als Fallback)
   const NOCO = import.meta.env.VITE_NOCO_BASE_URL || "http://localhost:8080";
   const computedEarly = (() => {
     const rawFilename = filename || extractFilename(file, remoteSrc);
@@ -188,10 +179,6 @@ export default function MasterMedia3D({
     
     return { rawFilename, localSrc, computedRemoteSrc, primary, secondary };
   })();
-  if (!computedEarly.primary) {
-    return null;
-  }
-  // Alle Hooks nach dem ersten return!
   const [error, setError] = useState(false);
   const [tried3DFallback, setTried3DFallback] = useState(false);
   const [currentSrc, setCurrentSrc] = useState(computedEarly.primary);
@@ -233,6 +220,11 @@ export default function MasterMedia3D({
     }
   }, [currentSrc]);
 
+  // Keine Datei → nichts rendern (erst nach allen Hooks, damit deren Reihenfolge stabil bleibt)
+  if (!computedEarly.primary) {
+    return null;
+  }
+
   const aspectStyle = isMobile ? {
     width: '100%',
     maxWidth: '100%',
@@ -252,34 +244,6 @@ export default function MasterMedia3D({
     overflow: 'hidden',
     borderRadius: 'var(--size-svg-rx, 6px)',
     ...style,
-  };
-
-  const controlsButtonStyle = {
-    position: 'absolute',
-    bottom: 'var(--space-4)',
-    right: 'var(--space-4)',
-    zIndex: 10,
-    display: 'flex',
-    gap: 'var(--space-2)',
-    background: 'var(--color-bg)',
-    borderRadius: 'var(--size-svg-rx, 6px)',
-    border: 'var(--stroke-thin) solid var(--color-stroke)',
-    padding: 'var(--space-2)',
-  };
-
-  const buttonStyle = {
-    width: '32px',
-    height: '32px',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    background: 'transparent',
-    border: 'none',
-    cursor: 'pointer',
-    color: 'var(--color-fg)',
-    fontSize: '18px',
-    transition: 'var(--transition-smooth)',
-    padding: 0,
   };
 
   const zoomIn = () => {
@@ -306,7 +270,7 @@ export default function MasterMedia3D({
     }
   };
 
-  const handleCanvasCreated = (gl) => {
+  const handleCanvasCreated = () => {
     // Reset camera when canvas is created
     if (controlsRef.current) {
       controlsRef.current.reset();
@@ -396,7 +360,7 @@ export default function MasterMedia3D({
         <Canvas 
           camera={{ position: cameraPosition, fov: cameraFov }} 
           shadows 
-          onCreated={({ gl }) => handleCanvasCreated(gl)}
+          onCreated={handleCanvasCreated}
         >
           {/* Hemisphere light für natürliches Licht */}
           <hemisphereLight skyColor={0xffffff} groundColor={0x444444} intensity={1.2} position={[0, 20, 0]} />
