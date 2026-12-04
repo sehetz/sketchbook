@@ -9,7 +9,14 @@
 :root {
   --color-bg: #fff;
   --color-fg: #0f0f0f;
-  --font-sans: "TikTok Sans", Helvetica, Arial, sans-serif; 
+  --font-sans: "TikTok Sans", Helvetica, Arial, sans-serif;
+}
+
+/* Dark mode base colors – the class is set by an inline script in <head>
+   before first paint, so dark devices don't see a white flash */
+:root.dark {
+  --color-bg: #0f0f0f;
+  --color-fg: #fff;
 }
 
 * {

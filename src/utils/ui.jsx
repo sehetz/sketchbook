@@ -75,6 +75,34 @@ export function timer_clear(timerRef, queuedRef) {
  * 
  * @returns {Array} [rave: Boolean, toggleRave: Function]
  */
+// ============================================
+// THEME
+// ============================================
+
+const DARK_MEDIA_QUERY = "(prefers-color-scheme: dark)";
+
+// Saved choice from the disco button: true / false, or null if never chosen
+function theme_savedChoice() {
+  try {
+    const saved = localStorage.getItem("darkMode");
+    if (saved === "true") return true;
+    if (saved === "false") return false;
+  } catch {
+    // localStorage blocked → no saved choice
+  }
+  return null;
+}
+
+/**
+ * Whether the site should be dark: saved choice wins, otherwise the device setting.
+ * Keep in sync with the inline script in index.html (runs before first paint).
+ */
+export function theme_isDark() {
+  const saved = theme_savedChoice();
+  if (saved !== null) return saved;
+  return typeof window !== "undefined" && window.matchMedia?.(DARK_MEDIA_QUERY).matches === true;
+}
+
 // Stops the beat and closes the audio context. Module-level so the unmount
 // cleanup can use it without depending on a per-render function.
 function rave_stopAudio(beatIntervalRef, audioCtxRef, masterGainRef) {
@@ -239,14 +267,23 @@ export function useStrudel() {
   };
 
   useEffect(() => {
-    // Load dark mode preference from localStorage
-    const savedDarkMode = localStorage.getItem("darkMode") === "true";
-    if (savedDarkMode) {
+    // Initial theme: saved choice, otherwise the device setting
+    if (theme_isDark()) {
       document.documentElement.classList.add("dark");
       setRave(true);
     }
-    
+
+    // Follow the device setting live – until the visitor picks a mode themselves
+    const media = window.matchMedia?.(DARK_MEDIA_QUERY);
+    const onDeviceThemeChange = (e) => {
+      if (theme_savedChoice() !== null) return;
+      document.documentElement.classList.toggle("dark", e.matches);
+      setRave(e.matches);
+    };
+    media?.addEventListener("change", onDeviceThemeChange);
+
     return () => {
+      media?.removeEventListener("change", onDeviceThemeChange);
       rave_stopAudio(beatIntervalRef, audioCtxRef, masterGainRef);
       document.documentElement.classList.remove("dark");
     };

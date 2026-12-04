@@ -4,6 +4,23 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
+    <!-- Dark mode before first paint (no white flash).
+         Saved choice from the disco button wins, otherwise the device setting.
+         Mission Iris is always dark. Keep in sync with theme_isDark() in src/utils/ui.jsx -->
+    <script>
+      (function () {
+        var dark = /^\/mission-iris/.test(location.pathname);
+        try {
+          var saved = localStorage.getItem("darkMode");
+          if (saved === "true") dark = true;
+          else if (saved === null && window.matchMedia("(prefers-color-scheme: dark)").matches) dark = true;
+        } catch (e) {
+          // localStorage blocked → only the device setting / Iris rule applies
+        }
+        if (dark) document.documentElement.classList.add("dark");
+      })();
+    </script>
+
     <!-- Google Tag Manager -->
     <script>
       (function (w, d, s, l, i) {
