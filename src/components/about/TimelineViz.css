@@ -2,25 +2,59 @@
    TimelineViz.css – SVG Timeline Styles
    ============================================ */
 
-/* Timeline-specific CSS Variables (derived from tokens) */
+/* Timeline sizes (SVG units ≈ px). Read by useTimelineStyle.js – one name per
+   value; the mobile block below overrides what differs on small screens. */
 :root {
+  /* Canvas */
   --timeline-padding-top: var(--space-48);
-  --timeline-padding-right: var(--space-24);
   --timeline-padding-bottom: var(--space-48);
-  --timeline-padding-left: var(--space-6);
+  --timeline-header-offset: 0px;
+  --timeline-year-spacing: 96px;
   --timeline-year-font-size: 18px;
-  --timeline-year-font-size-mobile: 18px;
-  --timeline-label-font-size: 12px;
-  --timeline-label-font-size-mobile: var(--space-6);
-  --timeline-project-label-font-size: 12px;
-  --timeline-project-label-font-size-mobile: 32px;
-  --timeline-label-font-weight: 800;
-  --timeline-label-font-weight-mobile: 400;
+  --timeline-year-padding-left: 20px;
 
-  --transition-hover: var(--transition-interact);
-  --transition-svg: var(--transition-interact);
-  --transition-svg-tooltip: var(--transition-interact);
-  --transition-svg-text: var(--transition-interact);
+  /* Team columns */
+  --timeline-teams-start-x: 96px;
+  --timeline-teams-end-x-offset: 96px;
+  --timeline-teams-min-gap: 12px;
+  --timeline-bar-width-design: 32px;
+  --timeline-bar-width-nondesign: 12px;
+  --timeline-bar-radius-design: 18px;
+  --timeline-bar-radius-nondesign: 8px;
+  --timeline-bar-overshoot: 12px;
+  --timeline-circle-radius-design: 28px;
+  --timeline-circle-radius-nondesign: 12px;
+  --timeline-circle-offset: 32px;
+
+  /* Team labels */
+  --timeline-label-offset-above-bar: 32px;
+  --timeline-label-line-height: 14px;
+  --timeline-label-font-size: 12px;
+  --timeline-label-font-weight: 800;
+
+  /* Project dots & labels */
+  --timeline-dot-radius: 4px;
+  --timeline-dot-hit-area: 14px;
+  --timeline-project-stack-y: 24px;
+  --timeline-project-label-font-size: 12px;
+  --timeline-tooltip-padding: 8px;
+  --timeline-tooltip-height: 16px;
+  --timeline-tooltip-padding-top: 0px;
+  --timeline-label-safety-gap: 12px;
+}
+
+/* Keep in sync with MOBILE_QUERY in useTimelineStyle.js */
+@media (max-width: 768px) {
+  :root {
+    --timeline-header-offset: 64px;
+    --timeline-year-padding-left: 12px;
+    --timeline-label-font-weight: 400;
+    --timeline-dot-radius: 2px;
+    --timeline-project-stack-y: 64px;
+    --timeline-project-label-font-size: 32px;
+    --timeline-tooltip-height: 40px;
+    --timeline-tooltip-padding-top: 6px;
+  }
 }
 
 /* Base SVG Elements */
@@ -34,7 +68,7 @@
   font-family: var(--font-sans);
   opacity: 0;
   visibility: hidden;
-  transition: opacity var(--transition-hover), visibility var(--transition-hover);
+  transition: opacity var(--transition-interact), visibility var(--transition-interact);
 }
 
 .team-group:hover .team-label {
@@ -44,18 +78,23 @@
 
 /* Team Circle Links */
 .team-circle {
-  transition: fill var(--transition-svg);
+  cursor: pointer;
+  transition: fill var(--transition-interact);
 }
 
 .team-circle:hover {
   fill: var(--color-timeline-hover);
 }
 
-/* Project Dots */
+/* Project Dots (links) */
+.project-dot-group {
+  cursor: pointer;
+}
+
 .project-dot {
   pointer-events: none;
   fill-opacity: 1.0;
-  transition: fill-opacity var(--transition-hover), opacity var(--transition-hover);
+  transition: fill-opacity var(--transition-interact), opacity var(--transition-interact);
 }
 
 .project-dot-group:hover .project-dot {
@@ -70,8 +109,8 @@
   transform-origin: center;
   transform: scale(0.6);
   pointer-events: none;
-  transition: opacity var(--transition-svg-tooltip),
-    transform var(--transition-svg-tooltip);
+  transition: opacity var(--transition-interact),
+    transform var(--transition-interact);
 }
 
 .project-dot-group:hover .project-tooltip-bg {
@@ -84,7 +123,7 @@
   font-family: var(--font-sans);
   pointer-events: none;
   opacity: 0;
-  transition: opacity var(--transition-svg-text);
+  transition: opacity var(--transition-interact);
 }
 
 .project-dot-group:hover .project-title {
@@ -106,11 +145,10 @@
   }
 
   .project-dot {
-    r: var(--size-project-dot-mobile);
     display: none;
   }
 
-  line[stroke-dasharray] {
+  .timeline-grid-line {
     opacity: 0.7;
     stroke-width: var(--stroke-mobile);
     stroke-dasharray: var(--size-line-dasharray) var(--size-line-gap);
@@ -128,5 +166,4 @@
     cursor: pointer;
     pointer-events: auto;
   }
-
 }

@@ -1,62 +1,31 @@
-import { useTimeline } from "./TimelineContext.jsx";
+// Mobile only: team circles + names in a fixed row above the timeline
+import TeamCircleLink from "./TeamCircleLink.jsx";
 
-// Mobile-only: renders team circles + labels in a fixed row above the timeline.
-export default function MobileTeamHeader() {
-  const {
-    teams,
-    cssVars,
-    uniqueTeams,
-    projectsByTeam,
-    teamToX,
-    yearFontSize,
-    labelFontWeight,
-  } = useTimeline();
+// Row position above the first year, in SVG units
+const HEADER_Y = -32;
+const HEADER_LABEL_OFFSET = 32;
 
+export default function MobileTeamHeader({ columns, style }) {
   return (
     <g className="team-header-mobile">
-      {uniqueTeams.map((teamName, teamIdx) => {
-        const teamData = teams.filter((t) => t.team === teamName);
-        const teamProjects = projectsByTeam[teamName] || [];
-        if (teamProjects.length === 0 || !teamData.length) return null;
-
-        const firstBar = teamData[0];
-        const hasLink = Boolean(firstBar.link);
-        const circleRadius = firstBar.designWork
-          ? cssVars.circleRadiusDesign
-          : cssVars.circleRadiusNondesign;
-        const x = teamToX(teamIdx, teamName);
-        const headerY = -32;
-
-        return (
-          <g key={`header-${teamIdx}`}>
-            {hasLink && (
-              <a href={firstBar.link} target="_blank" rel="noopener noreferrer">
-                <circle
-                  cx={x}
-                  cy={headerY}
-                  r={circleRadius}
-                  fill={cssVars.colorCircle}
-                  className="team-circle"
-                  style={{ cursor: "pointer" }}
-                />
-              </a>
-            )}
-            <text
-              x={x}
-              y={headerY - circleRadius + 32}
-              fontSize={yearFontSize}
-              fontFamily={cssVars.fontSans}
-              fontWeight={labelFontWeight}
-              textAnchor="middle"
-              fill={cssVars.colorFg}
-              className="team-label"
-              style={{ pointerEvents: "none" }}
-            >
-              {teamName}
-            </text>
-          </g>
-        );
-      })}
+      {columns.map(({ name, x, circle }) => (
+        <g key={name}>
+          <TeamCircleLink x={x} y={HEADER_Y} r={circle.r} href={circle.href} style={style} />
+          <text
+            x={x}
+            y={HEADER_Y - circle.r + HEADER_LABEL_OFFSET}
+            fontSize={style.yearFontSize}
+            fontFamily={style.fontSans}
+            fontWeight={style.labelFontWeight}
+            textAnchor="middle"
+            fill={style.colorFg}
+            className="team-label"
+            style={{ pointerEvents: "none" }}
+          >
+            {name}
+          </text>
+        </g>
+      ))}
     </g>
   );
 }

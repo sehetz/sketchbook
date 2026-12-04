@@ -1,13 +1,12 @@
 // Pure helper functions shared across Timeline components
 
-export function getCSSVar(name, element = document.documentElement) {
+export function readCSSString(name, element = document.documentElement) {
   return getComputedStyle(element).getPropertyValue(name).trim();
 }
 
-export function parseCSSValueInPx(name, element = document.documentElement) {
-  const value = getComputedStyle(element).getPropertyValue(name).trim();
-  const num = parseFloat(value);
-  return isNaN(num) ? 0 : num;
+export function readCSSNumber(name, element = document.documentElement) {
+  const num = parseFloat(readCSSString(name, element));
+  return Number.isNaN(num) ? 0 : num;
 }
 
 export function parseYear(val) {
@@ -37,11 +36,13 @@ export function measureTextWidth(text, font) {
   return width;
 }
 
-export function generateSlug(title) {
-  return title
-    .toLowerCase()
-    .trim()
-    .replace(/\s+/g, "-")
-    .replace(/[^\w-]/g, "")
-    .replace(/-+/g, "-");
+// Groups items into a Map keyed by keyFn(item), keeping insertion order
+export function groupBy(items, keyFn) {
+  const map = new Map();
+  for (const item of items) {
+    const key = keyFn(item);
+    if (!map.has(key)) map.set(key, []);
+    map.get(key).push(item);
+  }
+  return map;
 }
