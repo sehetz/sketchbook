@@ -55,12 +55,16 @@ function App() {
   // Parse URL to get initial state
   const urlState = url_parse(currentPath);
 
-  // Set meta tags for homepage
-  head_update({
-    title: "Sarah Elena Heitz – Illustrator & Designer | Sehetz",
-    description: "Sarah Elena Heitz, illustrator, graphic & information designer at home in Basel, Switzerland. Online portfolio loaded with projects across different skills and creative teams.",
-    url: "https://sehetz.ch",
-  });
+  // Set meta tags for homepage – but not on project URLs: there CaseDetail
+  // sets the project's title/meta, and re-rendering App on every URL change
+  // would otherwise overwrite them with the homepage values.
+  if (!urlState.projectSlug) {
+    head_update({
+      title: "Sarah Elena Heitz – Illustrator & Designer | Sehetz",
+      description: "Sarah Elena Heitz, illustrator, graphic & information designer at home in Basel, Switzerland. Online portfolio loaded with projects across different skills and creative teams.",
+      url: "https://sehetz.ch",
+    });
+  }
 
   // Set keywords and author meta tags
   useEffect(() => {

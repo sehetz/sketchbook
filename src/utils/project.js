@@ -186,8 +186,14 @@ export function resolveMediaPath(name) {
     if (manifest[candidate]) return manifest[candidate];
   }
 
-  // Fallback to the most normalized candidate even if manifest not ready
-  const preferred = candidates[candidates.length - 1] || name;
+  // Manifest not loaded yet (it is fetched after the first render): use the
+  // name as given – NocoDB titles are the real filenames, and stripping
+  // "_xxxx" would break names like "P187_07_2020.glb".
+  // Manifest loaded but no match: fall back to the most normalized candidate.
+  const manifestReady = Object.keys(manifest).length > 0;
+  const preferred = manifestReady
+    ? candidates[candidates.length - 1] || name
+    : decodeURIComponent(name);
   return `/media/${encodeURIComponent(preferred)}`;
 }
 
