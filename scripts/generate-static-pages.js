@@ -9,6 +9,15 @@ import sharp from "sharp";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+// Write a page as "<route>.html" (not "<route>/index.html"): GitHub Pages
+// serves /route from route.html with 200, while a folder triggers a 301 to
+// /route/ – which contradicts the canonical URL and blocks indexing.
+async function writePage(route, html) {
+  const outputPath = path.resolve(__dirname, "../dist", `${route.replace(/^\/|\/$/g, "")}.html`);
+  await fs.mkdir(path.dirname(outputPath), { recursive: true });
+  await fs.writeFile(outputPath, html, "utf8");
+}
+
 function slugify(text) {
   return text
     .toLowerCase()
@@ -219,14 +228,9 @@ async function generateStaticPages() {
         `<div id="root">${prerenderBody}</div>`
       );
 
-      // Create directory structure: skills/{skillSlug}/{projectSlug}/
-      const outputDir = path.resolve(__dirname, `../dist/skills/${skillSlug}/${projectSlug}`);
-      await fs.mkdir(outputDir, { recursive: true });
-      
-      const outputPath = path.join(outputDir, "index.html");
-      await fs.writeFile(outputPath, projectHtml, "utf8");
-      
-      console.log(`✅ /skills/${skillSlug}/${projectSlug}/`);
+      await writePage(`/skills/${skillSlug}/${projectSlug}`, projectHtml);
+
+      console.log(`✅ /skills/${skillSlug}/${projectSlug}`);
       generated++;
     }
 
@@ -337,10 +341,8 @@ async function generateStaticPages() {
     <script type="application/ld+json">${JSON.stringify(personSchema)}</script>
   </head>`
     );
-    const sarahDir = path.resolve(__dirname, "../dist/sarah-heitz");
-    await fs.mkdir(sarahDir, { recursive: true });
-    await fs.writeFile(path.join(sarahDir, "index.html"), sarahHtml, "utf8");
-    console.log(`✅ /sarah-heitz/`);
+    await writePage(`/sarah-heitz`, sarahHtml);
+    console.log(`✅ /sarah-heitz`);
 
     // Privacy page
     let privacyHtml = baseHtml;
@@ -359,10 +361,8 @@ async function generateStaticPages() {
     <meta property="og:type" content="website" />
   </head>`
     );
-    const privacyDir = path.resolve(__dirname, "../dist/privacy");
-    await fs.mkdir(privacyDir, { recursive: true });
-    await fs.writeFile(path.join(privacyDir, "index.html"), privacyHtml, "utf8");
-    console.log(`✅ /privacy/`);
+    await writePage(`/privacy`, privacyHtml);
+    console.log(`✅ /privacy`);
     
     // Impressum page
     let impressumHtml = baseHtml;
@@ -381,10 +381,8 @@ async function generateStaticPages() {
     <meta property="og:type" content="website" />
   </head>`
     );
-    const impressumDir = path.resolve(__dirname, "../dist/impressum");
-    await fs.mkdir(impressumDir, { recursive: true });
-    await fs.writeFile(path.join(impressumDir, "index.html"), impressumHtml, "utf8");
-    console.log(`✅ /impressum/`);
+    await writePage(`/impressum`, impressumHtml);
+    console.log(`✅ /impressum`);
 
     // Mission Iris page
     let missionIrisHtml = baseHtml;
@@ -412,10 +410,8 @@ async function generateStaticPages() {
     <meta name="twitter:image" content="${missionIrisOgImage}" />
   </head>`
     );
-    const missionIrisDir = path.resolve(__dirname, "../dist/mission-iris");
-    await fs.mkdir(missionIrisDir, { recursive: true });
-    await fs.writeFile(path.join(missionIrisDir, "index.html"), missionIrisHtml, "utf8");
-    console.log(`✅ /mission-iris/`);
+    await writePage(`/mission-iris`, missionIrisHtml);
+    console.log(`✅ /mission-iris`);
     
     console.log(`\n✨ Generated static policy pages!`);
 
@@ -457,10 +453,8 @@ async function generateStaticPages() {
   </head>`
       );
 
-      const gearDir = path.resolve(__dirname, `../dist/gears/${gearSlug}`);
-      await fs.mkdir(gearDir, { recursive: true });
-      await fs.writeFile(path.join(gearDir, "index.html"), gearHtml, "utf8");
-      console.log(`✅ /gears/${gearSlug}/`);
+      await writePage(`/gears/${gearSlug}`, gearHtml);
+      console.log(`✅ /gears/${gearSlug}`);
     }
 
     // ────────────────────────────────────────────────────────────
@@ -503,10 +497,8 @@ async function generateStaticPages() {
   </head>`
       );
 
-      const teamDir = path.resolve(__dirname, `../dist/teams/${teamSlug}`);
-      await fs.mkdir(teamDir, { recursive: true });
-      await fs.writeFile(path.join(teamDir, "index.html"), teamHtml, "utf8");
-      console.log(`✅ /teams/${teamSlug}/`);
+      await writePage(`/teams/${teamSlug}`, teamHtml);
+      console.log(`✅ /teams/${teamSlug}`);
     }
 
     console.log(`\n✨ Generated static gear and team pages!`);
