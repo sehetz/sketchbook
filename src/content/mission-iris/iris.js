@@ -3,6 +3,7 @@
 // Everything that appears on /mission-iris lives here (plus the two .md
 // files next to it). Plain data, no JSX – also read by
 // scripts/generate-static-pages.js for the static HTML.
+// How to add pages/chapters: see README.md in this folder.
 // ============================================
 
 // ── Comic chapters ───────────────────────────────────────────
