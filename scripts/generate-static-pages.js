@@ -5,9 +5,45 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
+import { CHAPTERS, WORLD, CHARACTERS, iris_pages, iris_paragraphs } from "../src/content/mission-iris/iris.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
+function escapeHtml(text) {
+  return String(text ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+// Mission Iris: static body from src/content/mission-iris (same source as the page)
+async function buildMissionIrisBody() {
+  const contentDir = path.resolve(__dirname, "../src/content/mission-iris");
+  const synopsis = (await fs.readFile(path.join(contentDir, "synopsis.md"), "utf8")).trim();
+  const project = iris_paragraphs(await fs.readFile(path.join(contentDir, "project.md"), "utf8"));
+  const pages = iris_pages(CHAPTERS);
+
+  const loreItems = (items) =>
+    items
+      .map((item) => `<article><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.description)}</p>${
+        item.imageSrc ? `<img src="${item.imageSrc}" alt="${escapeHtml(item.title)}" loading="lazy" style="max-width:100%;height:auto;display:block;" />` : ""
+      }</article>`)
+      .join("");
+
+  const body = `<main class="prerender-content">
+  <h1>Mission Iris</h1>
+  <p>${escapeHtml(synopsis)}</p>
+  <section><h2>Comic</h2>${CHAPTERS.map((c) => `<p>${escapeHtml(c.title)} – ${escapeHtml(c.date)}</p>`).join("")}${pages
+    .map((p) => `<img src="${p.imageSrc}" alt="Mission Iris – ${escapeHtml(p.title)}, page ${p.number}" loading="lazy" style="max-width:100%;height:auto;display:block;" />`)
+    .join("")}</section>
+  <section><h2>World</h2>${loreItems(WORLD)}</section>
+  <section><h2>Characters</h2>${loreItems(CHARACTERS)}</section>
+  <section><h2>Project</h2>${project.map((para) => `<p>${escapeHtml(para)}</p>`).join("")}</section>
+</main>`;
+  return { body, synopsis };
+}
 
 // Write a page as "<route>.html" (not "<route>/index.html"): GitHub Pages
 // serves /route from route.html with 200, while a folder triggers a 301 to
@@ -387,7 +423,10 @@ async function generateStaticPages() {
     // Mission Iris page
     let missionIrisHtml = baseHtml;
     const missionIrisTitle = "Mission Iris – Sehetz Webcomic";
-    const missionIrisDesc = "Mission Iris – a webcomic by Sarah Heitz. Explore the story.";
+    const { body: missionIrisBody, synopsis: missionIrisSynopsis } = await buildMissionIrisBody();
+    const missionIrisDesc = escapeHtml(
+      missionIrisSynopsis.length > 160 ? `${missionIrisSynopsis.slice(0, 157).trimEnd()}...` : missionIrisSynopsis
+    );
     const missionIrisOgImage = "https://sehetz.ch/og/mission-iris-og-image.webp";
     missionIrisHtml = missionIrisHtml.replace(
       /<title>.*?<\/title>/,
@@ -409,6 +448,11 @@ async function generateStaticPages() {
     <meta name="twitter:description" content="${missionIrisDesc}" />
     <meta name="twitter:image" content="${missionIrisOgImage}" />
   </head>`
+    );
+    // Prerendered content for crawlers – React replaces it on load
+    missionIrisHtml = missionIrisHtml.replace(
+      /<div id="root"><\/div>/,
+      `<div id="root">${missionIrisBody}</div>`
     );
     await writePage(`/mission-iris`, missionIrisHtml);
     console.log(`✅ /mission-iris`);
