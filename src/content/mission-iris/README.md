@@ -17,7 +17,7 @@ Nach jeder Änderung: committen und auf `main` pushen. Die Seite geht nach ein p
 ### 1. Bild vorbereiten
 
 - Format: **`.webp`**
-- Größe: **1080 × 1440 px** (Hochformat 3:4) – andere Formate werden beschnitten
+- Größe: **1080 × 1440 px** (Hochformat 3:4) – immer, auch bei World & Characters. Andere Formate werden beschnitten; der Build meldet sie als Warnung („Mission Iris Bild“ im GitHub-Actions-Lauf)
 - Name: **`mission-iris-page-NNN.webp`**, `NNN` = Seitennummer **dreistellig**
 
 ### 2. Die richtige Nummer finden

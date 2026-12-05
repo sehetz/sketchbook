@@ -18,17 +18,38 @@ function escapeHtml(text) {
     .replace(/"/g, "&quot;");
 }
 
+// Mission Iris images must be 3:4 (see src/content/mission-iris/README.md).
+// Lists every image that is missing or has another ratio; in GitHub Actions
+// the "::warning::" lines show up in the run summary.
+async function irisCheckImages(imageSrcs) {
+  const problems = [];
+  for (const src of imageSrcs) {
+    const file = path.resolve(__dirname, "../public", src.replace(/^\//, ""));
+    try {
+      const { width, height } = await sharp(file).metadata();
+      if (width * 4 !== height * 3) problems.push(`${src} ist ${width} × ${height} statt 3:4 (z. B. 1080 × 1440)`);
+    } catch {
+      problems.push(`${src} fehlt`);
+    }
+  }
+  for (const problem of problems) console.log(`::warning title=Mission Iris Bild::${problem}`);
+  if (problems.length === 0) console.log("✅ Mission Iris: alle Bilder 3:4");
+}
+
 // Mission Iris: static body from src/content/mission-iris (same source as the page)
+// Fixed 3:4 box like the page itself, so images loading in don't shift the layout
+const IRIS_IMG_STYLE = "width:100%;max-width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;display:block;";
 async function buildMissionIrisBody() {
   const contentDir = path.resolve(__dirname, "../src/content/mission-iris");
   const synopsis = (await fs.readFile(path.join(contentDir, "synopsis.md"), "utf8")).trim();
   const project = iris_paragraphs(await fs.readFile(path.join(contentDir, "project.md"), "utf8"));
   const pages = iris_pages(CHAPTERS);
+  await irisCheckImages([...pages, ...WORLD, ...CHARACTERS].map((item) => item.imageSrc).filter(Boolean));
 
   const loreItems = (items) =>
     items
       .map((item) => `<article><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.description)}</p>${
-        item.imageSrc ? `<img src="${item.imageSrc}" alt="${escapeHtml(item.title)}" loading="lazy" style="max-width:100%;height:auto;display:block;" />` : ""
+        item.imageSrc ? `<img src="${item.imageSrc}" alt="${escapeHtml(item.title)}" loading="lazy" style="${IRIS_IMG_STYLE}" />` : ""
       }</article>`)
       .join("");
 
@@ -36,7 +57,7 @@ async function buildMissionIrisBody() {
   <h1>Mission Iris</h1>
   <p>${escapeHtml(synopsis)}</p>
   <section><h2>Comic</h2>${CHAPTERS.map((c) => `<p>${escapeHtml(c.title)} – ${escapeHtml(c.date)}</p>`).join("")}${pages
-    .map((p) => `<img src="${p.imageSrc}" alt="Mission Iris – ${escapeHtml(p.title)}, page ${p.number}" loading="lazy" style="max-width:100%;height:auto;display:block;" />`)
+    .map((p) => `<img src="${p.imageSrc}" alt="Mission Iris – ${escapeHtml(p.title)}, page ${p.number}" loading="lazy" style="${IRIS_IMG_STYLE}" />`)
     .join("")}</section>
   <section><h2>World</h2>${loreItems(WORLD)}</section>
   <section><h2>Characters</h2>${loreItems(CHARACTERS)}</section>
