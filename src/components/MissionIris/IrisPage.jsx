@@ -12,7 +12,9 @@ export default function IrisPage({ page }) {
       alt={alt || title}
       className="iris-page__image"
       style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
-      loading="lazy"
+      // Only one page is shown at a time and it is the largest element: load it right away
+      loading="eager"
+      fetchPriority="high"
       decoding="async"
     />
   ) : (

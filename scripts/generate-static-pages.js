@@ -427,6 +427,8 @@ async function generateStaticPages() {
     const missionIrisDesc = escapeHtml(
       missionIrisSynopsis.length > 160 ? `${missionIrisSynopsis.slice(0, 157).trimEnd()}...` : missionIrisSynopsis
     );
+    // The viewer opens on the newest page – preload it, it is the LCP image
+    const missionIrisFirstImage = iris_pages(CHAPTERS).at(-1).imageSrc;
     const missionIrisOgImage = "https://sehetz.ch/og/mission-iris-og-image.webp";
     missionIrisHtml = missionIrisHtml.replace(
       /<title>.*?<\/title>/,
@@ -436,6 +438,7 @@ async function generateStaticPages() {
       /<\/head>/,
       `    <meta name="description" content="${missionIrisDesc}" />
     <link rel="canonical" href="https://sehetz.ch/mission-iris" />
+    <link rel="preload" as="image" href="${missionIrisFirstImage}" fetchpriority="high" />
     <meta property="og:title" content="${missionIrisTitle}" />
     <meta property="og:description" content="${missionIrisDesc}" />
     <meta property="og:url" content="https://sehetz.ch/mission-iris" />

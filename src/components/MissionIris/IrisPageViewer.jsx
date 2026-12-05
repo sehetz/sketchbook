@@ -81,7 +81,7 @@ export default function IrisPageViewer({ pages }) {
           className="iris-viewer__nav-btn flex-1 axis-center p-6"
           onClick={() => setOverviewOpen((v) => !v)}
           aria-expanded={overviewOpen}
-          aria-label="Toggle page overview"
+          aria-label={`${currentIndex + 1} | ${total} – ${overviewOpen ? "close" : "open"} page overview`}
         >
           <span className="iris-nav__counter-group">
             <span className="iris-nav__counter-arrow iris-nav__counter-arrow--mirror" aria-hidden="true">{overviewOpen ? "↑" : "↓"}</span>
