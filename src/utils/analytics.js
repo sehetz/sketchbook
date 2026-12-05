@@ -39,7 +39,6 @@ function loadGA(measurementId) {
   gtag('js', new Date());
   gtag('config', measurementId, {
     anonymize_ip: true, // IP anonymization for GDPR
-    cookie_flags: 'SameSite=None;Secure', // Modern cookie settings
   });
 
   console.log('[Analytics] GA4 initialized');
