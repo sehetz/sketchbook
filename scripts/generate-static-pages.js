@@ -6,6 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import { CHAPTERS, WORLD, CHARACTERS, iris_pages, iris_paragraphs } from "../src/content/mission-iris/iris.js";
+import { schema_getPage, schema_getCreativeWork, schema_toScript } from "../src/utils/seo.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -117,6 +118,21 @@ async function getImageDimensions(localPath) {
   }
 }
 
+// All project images that exist in public/media, teaser first (for structured data)
+async function getProjectImages(project, manifest) {
+  const files = ["Teaser-Image", "content_02_image", "content_04_images", "content_06_gallery"]
+    .flatMap((field) => (Array.isArray(project[field]) ? project[field] : []));
+  const images = new Set();
+  for (const file of files) {
+    const name = file?.title || file?.name || "";
+    if (!/\.(webp|jpe?g|png|svg|gif|avif)$/i.test(name)) continue;
+    const src = manifest[name] || `/media/${name}`;
+    const exists = await fs.access(path.resolve(__dirname, "../public", src.slice(1))).then(() => true, () => false);
+    if (exists) images.add(src);
+  }
+  return [...images];
+}
+
 // Build prerendered body HTML for Googlebot (React overwrites on load)
 async function buildProjectBody(project, title, description, skills, gears, teams, manifest) {
   const textFields = [
@@ -183,6 +199,13 @@ async function generateStaticPages() {
     // Read base HTML template
     const distIndexPath = path.resolve(__dirname, "../dist/index.html");
     let baseHtml = await fs.readFile(distIndexPath, "utf8");
+
+    // Homepage: structured data in the static HTML (baseHtml stays without it)
+    await fs.writeFile(
+      distIndexPath,
+      baseHtml.replace(/<\/head>/, () => `  ${schema_toScript(schema_getPage("/"))}\n  </head>`),
+      "utf8"
+    );
 
     // Strip homepage-level SEO meta tags from the template so project/policy
     // pages don't end up with duplicate description, canonical, OG, etc.
@@ -253,30 +276,11 @@ async function generateStaticPages() {
     <meta name="description" content="${description}" />
     <link rel="canonical" href="${url}" />
 
-    <!-- JSON-LD Structured Data (for Google Image Search) -->
-    <script type="application/ld+json">${JSON.stringify({
-      "@context": "https://schema.org",
-      "@type": "CreativeWork",
-      "name": title,
-      "description": description,
-      "url": url,
-      "datePublished": project.Datum || new Date().toISOString().split("T")[0],
-      "author": { "@type": "Person", "name": "Sarah Heitz", "url": "https://sehetz.ch/sarah-heitz" },
-      "keywords": skillsList.join(", "),
-      "image": [
-        {
-          "@type": "ImageObject",
-          "url": ogImage,
-          "name": project.Title,
-          "description": description,
-          "width": 1200,
-          "height": 630
-        }
-      ]
-    })}</script>
+    <!-- JSON-LD Structured Data -->
+    ${schema_toScript(schema_getCreativeWork(project, stripHtml(rawDesc).slice(0, 500), await getProjectImages(project, mediaManifest)))}
   </head>`;
       
-      projectHtml = projectHtml.replace(/<\/head>/, metaTags);
+      projectHtml = projectHtml.replace(/<\/head>/, () => metaTags);
 
       // Inject prerendered content into #root for Googlebot
       // React will overwrite this on load, but crawlers see real text immediately
@@ -305,88 +309,6 @@ async function generateStaticPages() {
       /<title>.*?<\/title>/,
       `<title>${sarahTitle}</title>`
     );
-    const personSchema = {
-      "@context": "https://schema.org",
-      "@type": "Person",
-      name: "Sarah Heitz",
-      alternateName: ["Sarah Heitz", "Sarah", "sehetz"],
-      description: "Graphic Designer with experience in Information Design, UX/UI, Design Systems, and Illustration.",
-      jobTitle: ["Information Designer", "Illustrator", "Frontend Developer"],
-      url: "https://sehetz.ch",
-      email: "hoi@sehetz.ch",
-      image: "https://sehetz.ch/media/Sehetz-Team-Hochschule-Trier-3.jpg",
-
-      birthDate: "1995-10-10",
-      gender: "female",
-      alumniOf: {
-        "@type": "CollegeOrUniversity",
-        name: "Hochschule Trier",
-        url: "https://www.hochschule-trier.de/"
-      },
-      nationality: "German",
-      hasCredential: [
-        {
-          "@type": "EducationalOccupationalCredential",
-          credentialCategory: "Bachelor of Arts",
-          educationalLevel: "University"
-        }
-      ],
-      memberOf: [
-        // {
-        //   "@type": "Organization",
-        //   name: "Swiss Graphic Designers Association"
-        // }
-      ],
-      knowsLanguage: ["de", "en"],
-      address: {
-        "@type": "PostalAddress",
-        addressLocality: "Basel",
-        addressCountry: "CH"
-      },
-      sameAs: [
-        "https://www.linkedin.com/in/sarah-heitz-7b722b118/",
-        "https://www.instagram.com/sehetz/",
-        "https://www.behance.net/sehetz",
-        "https://ch.pinterest.com/sehetzch/"
-      ],
-      knowsAbout: [
-        "Product Design",
-        "UX Design",
-        "UI Design",
-        "Design Systems",
-        "Illustration",
-        "Frontend Development",
-        "Comic",
-      ],
-      worksFor: [
-        {
-          "@type": "Organization",
-          name: "Superdot.studio",
-          url: "https://superdot.studio",
-          description: "Agency for Information Design"
-        },
-        {
-          "@type": "Organization",
-          name: "Carnault.ch",
-          url: "https://carnault.ch",
-          description: "Luxury Brand for electric Cigarettes"
-        }
-      ],
-      hasOccupation: [
-        {
-          "@type": "Occupation",
-          name: "Designer"
-        },
-        {
-          "@type": "Occupation",
-          name: "Illustrator"
-        },
-        {
-          "@type": "Occupation",
-          name: "Developer"
-        }
-      ]
-    };
     sarahHtml = sarahHtml.replace(
       /<\/head>/,
       `    <meta name="description" content="${sarahDesc}" />
@@ -395,7 +317,7 @@ async function generateStaticPages() {
     <meta property="og:description" content="${sarahDesc}" />
     <meta property="og:url" content="https://sehetz.ch/sarah-heitz" />
     <meta property="og:type" content="profile" />
-    <script type="application/ld+json">${JSON.stringify(personSchema)}</script>
+    ${schema_toScript(schema_getPage("/sarah-heitz"))}
   </head>`
     );
     await writePage(`/sarah-heitz`, sarahHtml);
@@ -471,6 +393,7 @@ async function generateStaticPages() {
     <meta name="twitter:title" content="${missionIrisTitle}" />
     <meta name="twitter:description" content="${missionIrisDesc}" />
     <meta name="twitter:image" content="${missionIrisOgImage}" />
+    ${schema_toScript(schema_getPage("/mission-iris"))}
   </head>`
     );
     // Prerendered content for crawlers – React replaces it on load

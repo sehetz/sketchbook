@@ -28,7 +28,7 @@ export default function CaseDetail({ project }) {
       });
 
       // Inject CreativeWork schema for this project
-      schema_inject(schema_getCreativeWork(project));
+      schema_inject(schema_getCreativeWork(project, desc_extractFirst(project.blocks, 500)));
     }
   }, [projectTitle, projectSlug, description, project]);
 

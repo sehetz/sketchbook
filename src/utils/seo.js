@@ -9,6 +9,8 @@
 //   - Sitemap generation
 // ============================================
 
+import { text_labelToSlug } from "./routing.js";
+
 // ============================================
 // META TAGS & OPEN GRAPH
 // ============================================
@@ -166,186 +168,189 @@ export function desc_extractFirst(blocks, maxLength = 160) {
 // STRUCTURED DATA (JSON-LD)
 // ============================================
 
+// Single source for client AND static HTML (scripts/generate-static-pages.js).
+// All pages point to the same @id, so Google reads them as one person.
+const SITE_URL = "https://sehetz.ch";
+const PERSON_ID = `${SITE_URL}/#sarah-heitz`;
+const WEBSITE_ID = `${SITE_URL}/#website`;
+const PERSON_REF = {
+  "@type": "Person",
+  "@id": PERSON_ID,
+  name: "Sarah Elena Heitz",
+  url: `${SITE_URL}/sarah-heitz`,
+};
+
 /**
- * Generate Person schema for Sarah Heitz
- * Used in: About.jsx, static page generation
- * What: Creates JSON-LD Person schema for SEO (profile info)
- *
- * @returns {Object} Schema object with alle relevanten Felder
+ * Person: who Sarah is. No current employer: former employers and
+ * schools are all in alumniOf.
  */
-export function schema_getPerson() {
+function schema_getPerson() {
   return {
-    "@context": "https://schema.org",
-    "@type": "Person",
-    name: "Sarah Heitz",
-    alternateName: ["Sarah Heitz", "Sarah", "sehetz"],
-    description: "Graphic Designer with experience in Information Design, UX/UI, Design Systems, and Illustration.",
-    jobTitle: ["Information Designer", "Illustrator", "Frontend Developer"],
-    url: "https://sehetz.ch",
-    email: "hoi@sehetz.ch",
-    image: "https://sehetz.ch/media/Sehetz-Team-Hochschule-Trier-3.jpg",
+    ...PERSON_REF,
+    alternateName: ["Sarah Heitz", "Sehetz"],
+    description: "Sarah Elena Heitz is an illustrator, graphic and information designer based in Basel, Switzerland. Under the name Sehetz she works on illustration, comics, data visualization, packaging, photography and web development.",
+    jobTitle: ["Illustrator", "Graphic Designer", "Information Designer"],
+    email: "mailto:hoi@sehetz.ch",
+    image: `${SITE_URL}/media/Sarah-Heitz-sehetz.jpg`,
     birthDate: "1995-10-10",
     gender: "female",
-    alumniOf: {
-      "@type": "CollegeOrUniversity",
-      name: "Hochschule Trier",
-      url: "https://www.hochschule-trier.de/"
-    },
-    nationality: "German",
-    hasCredential: [
-      {
-        "@type": "EducationalOccupationalCredential",
-        credentialCategory: "Bachelor of Arts",
-        educationalLevel: "University"
-      }
-    ],
+    nationality: { "@type": "Country", name: "Germany" },
     knowsLanguage: ["de", "en"],
     address: {
       "@type": "PostalAddress",
       addressLocality: "Basel",
-      addressCountry: "CH"
+      addressCountry: "CH",
     },
-    sameAs: [
-      "https://www.linkedin.com/in/sarah-heitz-7b722b118/",
-      "https://www.instagram.com/sehetz/",
-      "https://www.behance.net/sehetz",
-      "https://ch.pinterest.com/sehetzch/"
+    brand: {
+      "@type": "Brand",
+      name: "Sehetz",
+      url: SITE_URL,
+      logo: `${SITE_URL}/icon-512.png`,
+    },
+    alumniOf: [
+      { "@type": "CollegeOrUniversity", name: "Hochschule Trier", url: "https://www.hochschule-trier.de/" },
+      { "@type": "CollegeOrUniversity", name: "Akademia Sztuk Pięknych, Kraków", url: "https://www.asp.krakow.pl/" },
+      { "@type": "Organization", name: "Superdot", url: "https://www.superdot.studio/" },
+      { "@type": "Organization", name: "Carnault", url: "https://carnault.com/en" },
     ],
+    memberOf: { "@type": "Organization", name: "Comic Crew BL/BS" },
+    hasCredential: {
+      "@type": "EducationalOccupationalCredential",
+      name: "Bachelor of Arts",
+      credentialCategory: "degree",
+    },
     knowsAbout: [
-      "Product Design",
+      "Illustration",
+      "Comics",
+      "Graphic Design",
+      "Information Design",
+      "Data Visualization",
+      "Packaging Design",
+      "Photography",
       "UX Design",
       "UI Design",
       "Design Systems",
-      "Illustration",
       "Frontend Development",
-      "Comic",
-      "User Research"
     ],
-    worksFor: [
-      {
-        "@type": "Organization",
-        name: "Superdot.studio",
-        url: "https://superdot.studio",
-        description: "Agency for Information Design"
-      },
-      {
-        "@type": "Organization",
-        name: "Carnault.ch",
-        url: "https://carnault.ch",
-        description: "Luxury Brand for electric Cigarettes"
-      }
+    sameAs: [
+      "https://www.instagram.com/sehetz/",
+      "https://www.linkedin.com/in/sehetz/",
+      "https://www.behance.net/sehetz",
+      "https://ch.pinterest.com/sehetzch/",
     ],
-    hasOccupation: [
-      {
-        "@type": "Occupation",
-        name: "Designer"
-      },
-      {
-        "@type": "Occupation",
-        name: "Illustrator"
-      },
-      {
-        "@type": "Occupation",
-        name: "Developer"
-      }
-    ]
   };
 }
 
-/**
- * Generate Organization schema for homepage
- * Used in: App.jsx (useEffect on mount)
- * What: Creates JSON-LD Organization schema for SEO (homepage brand info)
- * 
- * @returns {Object} Schema object with name, URL, description, socials
- */
-export function schema_getOrganization() {
+function schema_getWebSite() {
   return {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    "name": "Sehetz",
-    "url": "https://sehetz.ch",
-    "description": "Sarah Heitz - illustrator and designer based in Basel, Switzerland. Creative portfolio showcasing illustration, and design work.",
-    "image": "https://sehetz.ch/og-image.jpg",
-    "logo": "https://sehetz.ch/favicon.svg",
-    "sameAs": [
-      "https://instagram.com/sehetz",
-    ],
-    "address": {
-      "@type": "PostalAddress",
-      "streetAddress": "Basel",
-      "addressCountry": "CH"
-    },
-    "contactPoint": {
-      "@type": "ContactPoint",
-      "contactType": "Creative Services"
-    }
+    "@type": "WebSite",
+    "@id": WEBSITE_ID,
+    url: SITE_URL,
+    name: "Sehetz",
+    alternateName: ["Sehetz Sketchbook", "sehetz.ch"],
+    description: "Portfolio of Sarah Elena Heitz, illustrator, graphic and information designer in Basel, Switzerland.",
+    inLanguage: "en",
+    publisher: { "@id": PERSON_ID },
+  };
+}
+
+function schema_getMissionIris() {
+  return {
+    "@type": "ComicSeries",
+    "@id": `${SITE_URL}/mission-iris#comic`,
+    name: "Mission Iris",
+    url: `${SITE_URL}/mission-iris`,
+    description: "Mission Iris is a visual sci-fi rock opera about autonomy, control, and the quiet moment when a human being begins to think for themselves.",
+    image: `${SITE_URL}/og/mission-iris-og-image.webp`,
+    genre: "Science Fiction",
+    inLanguage: "en",
+    author: PERSON_REF,
+    creator: PERSON_REF,
+    isPartOf: { "@id": WEBSITE_ID },
   };
 }
 
 /**
- * Generate CreativeWork schema for individual projects
- * Used in: CaseDetail.jsx
- * What: Creates JSON-LD CreativeWork schema with project metadata, skills, images
- * 
- * @param {Object} project - Normalized project object
- * @returns {Object} Schema object with title, description, image, author, keywords
+ * Schema for every page that is not a single project
+ * Used in: App.jsx, scripts/generate-static-pages.js
+ *
+ * @param {String} pathname - e.g. "/", "/sarah-heitz", "/mission-iris"
+ * @returns {Object} JSON-LD @graph
  */
-export function schema_getCreativeWork(project) {
-  const {
-    Title = "Untitled Project",
-    teaserImage = "",
-    teaserImageMeta = null,
-    Datum = "",
-    _nc_m2m_sehetz_skills = [],
-    blocks = []
-  } = project;
+export function schema_getPage(pathname = "/") {
+  const path = pathname.replace(/\/$/, "");
+  const graph = [schema_getWebSite(), schema_getPerson()];
 
-  const skills = _nc_m2m_sehetz_skills
-    ?.map(s => s.skill?.Skill)
-    .filter(Boolean) || [];
+  if (path === "/sarah-heitz" || path === "/about") {
+    graph.push({
+      "@type": "ProfilePage",
+      "@id": `${SITE_URL}/sarah-heitz#page`,
+      url: `${SITE_URL}/sarah-heitz`,
+      name: "Sarah Elena Heitz – Illustrator & Designer",
+      inLanguage: "en",
+      isPartOf: { "@id": WEBSITE_ID },
+      mainEntity: { "@id": PERSON_ID },
+    });
+  }
+  if (path === "/mission-iris") graph.push(schema_getMissionIris());
 
-  const description = desc_extractFirst(blocks, 500) || `A creative project by Sehetz`;
+  return { "@context": "https://schema.org", "@graph": graph };
+}
 
-  // Build teaserImage as ImageObject if dimensions are available
-  const imageUrl = teaserImage || "https://sehetz.ch/og-image.jpg";
-  const imageObject = {
-    "@type": "ImageObject",
-    "url": imageUrl,
-    "name": Title,
-    "description": description,
-    ...(teaserImageMeta?.width ? { "width": teaserImageMeta.width } : {}),
-    ...(teaserImageMeta?.height ? { "height": teaserImageMeta.height } : {}),
-  };
-
-  // Collect all block images as additional ImageObjects for Google
-  const blockImages = blocks
-    .filter(b => b.type?.includes("image") || b.type?.includes("gallery"))
-    .flatMap(b => Array.isArray(b.data) ? b.data : [])
-    .filter(img => img?.url || img?.path)
-    .map((img, i) => ({
-      "@type": "ImageObject",
-      "url": img.url || `https://sehetz.ch/${img.path}`,
-      "name": img.title || `${Title} – Image ${i + 1}`,
-      ...(img.width ? { "width": img.width } : {}),
-      ...(img.height ? { "height": img.height } : {}),
-    }));
+/**
+ * CreativeWork schema for a single project
+ * Used in: CaseDetail.jsx, scripts/generate-static-pages.js
+ *
+ * @param {Object} project - Project from NocoDB (raw or normalized)
+ * @param {String} description - Plain text description
+ * @param {Array} images - Site paths of existing images ("/media/x.webp"), static build only
+ * @returns {Object} JSON-LD CreativeWork
+ */
+export function schema_getCreativeWork(project, description = "", images = []) {
+  const title = project.Title || "Untitled Project";
+  const slug = text_labelToSlug(title);
+  const skills = (project._nc_m2m_sehetz_skills || []).map(s => s.skill?.Skill).filter(Boolean);
+  const gears = (project._nc_m2m_sehetz_gears || []).map(g => g.gear?.Gear).filter(Boolean);
+  // "sehetz" is Sarah herself, every other team contributed
+  const teams = (project._nc_m2m_sehetz_teams || [])
+    .map(t => t.team)
+    .filter(t => t?.Team && t.Team !== "sehetz");
+  // Same URL as the canonical static page, also when opened via /gears or /teams
+  const url = skills.length
+    ? `${SITE_URL}/skills/${text_labelToSlug(skills[0])}/${slug}`
+    : SITE_URL;
 
   return {
     "@context": "https://schema.org",
     "@type": "CreativeWork",
-    "name": Title,
-    "description": description,
-    "image": [imageObject, ...blockImages],
-    "datePublished": Datum || new Date().toISOString(),
-    "url": typeof window !== "undefined" ? window.location.href : "",
-    "author": {
-      "@type": "Person",
-      "name": "Sarah Heitz",
-      "url": "https://sehetz.ch/sarah-heitz"
-    },
-    "keywords": skills.join(", ")
+    "@id": `${url}#work`,
+    name: title,
+    url,
+    ...(description ? { description } : {}),
+    ...(project.Datum ? { dateCreated: project.Datum } : {}),
+    ...(skills.length ? { genre: skills } : {}),
+    keywords: [...skills, ...gears].join(", "),
+    ...(images.length ? { image: images.map(src => SITE_URL + encodeURI(src)) } : {}),
+    creator: PERSON_REF,
+    ...(teams.length
+      ? {
+          contributor: teams.map(t => ({
+            "@type": "Organization",
+            name: t.Team,
+            ...(t.link ? { url: t.link } : {}),
+          })),
+        }
+      : {}),
+    isPartOf: { "@type": "WebSite", "@id": WEBSITE_ID, name: "Sehetz", url: SITE_URL },
   };
+}
+
+/**
+ * JSON-LD as <script> tag for static HTML ("<" escaped, so text can't close the tag)
+ * Used in: scripts/generate-static-pages.js
+ */
+export function schema_toScript(schema) {
+  return `<script type="application/ld+json">${JSON.stringify(schema).replace(/</g, "\\u003c")}</script>`;
 }
 
 /**
@@ -361,6 +366,8 @@ export function schema_inject(schema) {
 
   // Remove existing schema script if present
   const existing = document.querySelector('script[type="application/ld+json"]');
+  // Prerendered schema of the same project is already there and has the images → keep
+  if (existing && schema["@id"] && existing.textContent.includes(`"@id":"${schema["@id"]}"`)) return;
   if (existing) existing.remove();
 
   // Create and inject new schema
@@ -392,13 +399,10 @@ function xml_escape(unsafe) {
  * Used in: scripts/generate-sitemap.js (run during build to create public/sitemap.xml)
  * What: Creates XML sitemap with all project URLs, priorities, and lastmod dates
  * 
- * Note: Imports text_labelToSlug from routing.js
- * 
  * @param {Array} projects - Array of projects from NocoDB
- * @param {Function} text_labelToSlug - Slug conversion function from routing.js
  * @returns {String} XML sitemap content ready to write to file
  */
-export function sitemap_generate(projects = [], text_labelToSlug) {
+export function sitemap_generate(projects = []) {
   const baseUrl = "https://sehetz.ch";
   
   // Start with base URLs (homepage, etc)

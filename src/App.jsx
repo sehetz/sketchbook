@@ -1,6 +1,6 @@
 // src/App.jsx
 import "./styles/global.css";
-import { head_update, schema_inject, schema_getOrganization } from "./utils/seo.js";
+import { head_update, schema_inject, schema_getPage } from "./utils/seo.js";
 import { url_parse } from "./utils/routing.js";
 import { initGA, trackPageView } from "./utils/analytics.js";
 import { DataProvider } from "./contexts/DataContext.jsx";
@@ -89,10 +89,11 @@ function App() {
     }
   }, []);
 
-  // Inject Organization schema
+  // Structured data per page. Open projects bring their own (CaseDetail)
   useEffect(() => {
-    schema_inject(schema_getOrganization());
-  }, []);
+    if (url_parse(currentPath).projectSlug) return;
+    schema_inject(schema_getPage(currentPath));
+  }, [currentPath]);
 
   // normalize trailing slash, then route
   const normalized = currentPath.replace(/\/$/, "");
