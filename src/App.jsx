@@ -61,7 +61,7 @@ function App() {
   if (currentPath === "/") {
     head_update({
       title: "Sarah Elena Heitz – Illustrator & Designer | Sehetz",
-      description: "Sarah Elena Heitz, illustrator, graphic & information designer at home in Basel, Switzerland. Online portfolio loaded with projects across different skills and creative teams.",
+      description: "Sarah Elena Heitz (Sehetz) is an illustrator, graphic and information designer in Basel. Comics, data visualization, packaging, photography and code.",
       url: "https://sehetz.ch",
     });
   }
